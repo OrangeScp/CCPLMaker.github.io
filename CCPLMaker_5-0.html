@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>MCGalaxy Scratch IDE - FULL ENGINE</title>
+<script src="https://unpkg.com/blockly/blockly.min.js"></script>
+<style>
+    body { margin:0; background:#0a0a0a; color:#e0e0e0; font-family:'Segoe UI', sans-serif; display: flex; flex-direction: column; height: 100vh; }
+    #topbar { padding:12px; background:#1a1a1a; display:flex; gap:15px; align-items: center; border-bottom: 2px solid #4a90e2; }
+    #main { display: flex; flex: 1; overflow: hidden; }
+    #blocklyDiv { flex: 2; border-right: 1px solid #333; }
+    #outputContainer { flex: 1; display: flex; flex-direction: column; background: #050505; }
+    textarea { flex: 1; width: 100%; background:#000; color:#00ff9d; border: none; padding: 15px; font-family: 'Consolas', monospace; font-size: 11px; outline: none; resize: none; }
+    .btn { background:#333; color:white; border:none; padding:8px 16px; cursor:pointer; border-radius: 4px; font-weight: bold; }
+    .btn-gen { background: #4a90e2; }
+    .category-label { font-weight: bold; color: #4a90e2; }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+    <div style="font-weight:bold; color:#4a90e2">MCGalaxy Scratch Full Engine 🚀</div>
+    <button class="btn btn-gen" onclick="generateCode()">⚡ Generar Plugin</button>
+    <button class="btn" onclick="downloadCode()">⬇ Descargar .cs</button>
+</div>
+
+<div id="main">
+    <div id="blocklyDiv"></div>
+    <div id="outputContainer">
+        <textarea id="output" readonly placeholder="El código C# aparecerá aquí..."></textarea>
+    </div>
+</div>
+
+<xml id="toolbox" style="display:none">
+    <category name="Movimiento" colour="225">
+        <block type="tp_player"></block>
+        <block type="get_pos"></block>
+    </category>
+    <category name="Apariencia" colour="260">
+        <block type="send_message"></block>
+        <block type="send_title"></block>
+        <block type="send_announcement"></block>
+    </category>
+    <category name="Sonido" colour="300">
+        <block type="play_sound"></block>
+    </category>
+    <category name="Eventos" colour="20">
+        <block type="player_join"></block>
+        <block type="on_command"></block>
+        <block type="chat_event"></block>
+    </category>
+    <category name="Control" colour="45">
+        <block type="wait_seconds"></block>
+        <block type="if_logic"></block>
+        <block type="kick_player"></block>
+    </category>
+    <category name="Sensores" colour="180">
+        <block type="player_name"></block>
+        <block type="get_rank"></block>
+        <block type="get_money"></block>
+    </category>
+    <category name="Operadores" colour="120">
+        <block type="math_arithmetic"></block>
+        <block type="compare_advanced"></block>
+        <block type="logic_operation"></block>
+        <block type="random_num"></block>
+    </category>
+    <category name="Variables" colour="330">
+        <block type="var_set"></block>
+        <block type="var_get"></block>
+    </category>
+</xml>
+
+<script>
+Blockly.defineBlocksWithJsonArray([
+    // MOVIMIENTO
+    { "type":"tp_player","message0":"Teletransportar a X:%1 Y:%2 Z:%3","args0":[{"type":"input_value","name":"X"},{"type":"input_value","name":"Y"},{"type":"input_value","name":"Z"}],"previousStatement":null,"nextStatement":null,"colour":225 },
+    { "type":"get_pos","message0":"posición %1","args0":[{"type":"field_dropdown","name":"AXIS","options":[["X","X"],["Y","Y"],["Z","Z"]]}],"output":"Number","colour":225 },
+
+    // APARIENCIA
+    { "type":"send_message","message0":"Decir %1","args0":[{"type":"input_value","name":"TEXT"}],"previousStatement":null,"nextStatement":null,"colour":260 },
+    { "type":"send_title","message0":"Mostrar Título %1 Subtítulo %2","args0":[{"type":"input_value","name":"T1"},{"type":"input_value","name":"T2"}],"previousStatement":null,"nextStatement":null,"colour":260 },
+    { "type":"send_announcement","message0":"Anunciar global %1","args0":[{"type":"input_value","name":"TEXT"}],"previousStatement":null,"nextStatement":null,"colour":260 },
+
+    // SONIDO
+    { "type":"play_sound","message0":"Tocar sonido %1","args0":[{"type":"field_input","name":"SND","text":"level_up"}],"previousStatement":null,"nextStatement":null,"colour":300 },
+
+    // EVENTOS
+    { "type":"player_join","message0":"Cuando alguien entra","nextStatement":null,"colour":20 },
+    { "type":"on_command","message0":"Cuando use comando / %1","args0":[{"type":"field_input","name":"CMD","text":"hola"}],"nextStatement":null,"colour":20 },
+    { "type":"chat_event","message0":"Cuando alguien chatee","nextStatement":null,"colour":20 },
+
+    // CONTROL
+    { "type":"wait_seconds","message0":"esperar %1 segundos","args0":[{"type":"field_number","name":"SEC","value":1}],"previousStatement":null,"nextStatement":null,"colour":45 },
+    { "type":"if_logic","message0":"si %1 entonces %2","args0":[{"type":"input_value","name":"COND","check":"Boolean"},{"type":"input_statement","name":"DO"}],"previousStatement":null,"nextStatement":null,"colour":45 },
+    { "type":"kick_player","message0":"Expulsar jugador","previousStatement":null,"nextStatement":null,"colour":45 },
+
+    // SENSORES
+    { "type":"player_name","message0":"nombre del jugador","output":"String","colour":180 },
+    { "type":"get_rank","message0":"rango del jugador","output":"Number","colour":180 },
+    { "type":"get_money","message0":"dinero del jugador","output":"Number","colour":180 },
+
+    // OPERADORES
+    { "type":"math_arithmetic","message0":"%1 %2 %3","args0":[{"type":"input_value","name":"A"},{"type":"field_dropdown","name":"OP","options":[["+","+" ],["-","-" ],["*","*" ],["/","/" ]]},{"type":"input_value","name":"B"}],"output":"Number","colour":120 },
+    { "type":"compare_advanced","message0":"%1 %2 %3","args0":[{"type":"input_value","name":"A"},{"type":"field_dropdown","name":"OP","options":[["=","=="],["<","<"],[">",">"]]},{"type":"input_value","name":"B"}],"output":"Boolean","colour":120 },
+    { "type":"logic_operation","message0":"%1 %2 %3","args0":[{"type":"input_value","name":"A"},{"type":"field_dropdown","name":"OP","options":[["y","&&"],["o","||"]]},{"type":"input_value","name":"B"}],"output":"Boolean","colour":120 },
+    { "type":"random_num","message0":"número al azar entre %1 y %2","args0":[{"type":"input_value","name":"MIN"},{"type":"input_value","name":"MAX"}],"output":"Number","colour":120 },
+
+    // VARIABLES
+    { "type":"var_set","message0":"dar a %1 el valor %2","args0":[{"type":"field_input","name":"VAR","text":"mi variable"},{"type":"input_value","name":"VAL"}],"previousStatement":null,"nextStatement":null,"colour":330 },
+    { "type":"var_get","message0":"%1","args0":[{"type":"field_input","name":"VAR","text":"mi variable"}],"output":null,"colour":330 }
+]);
+
+const workspace = Blockly.inject('blocklyDiv',{toolbox:document.getElementById('toolbox'), zoom:{controls:true,wheel:true}});
+
+function getVal(block) {
+    if(!block) return '0';
+    switch(block.type) {
+        case "player_name": return "p.name";
+        case "get_money": return "p.money";
+        case "get_rank": return "(int)p.group.Permission";
+        case "get_pos": return `(p.Pos.${block.getFieldValue('AXIS')} / 32)`;
+        case "random_num": return `new Random().Next((int)${getVal(block.getInputTargetBlock('MIN'))}, (int)${getVal(block.getInputTargetBlock('MAX'))} + 1)`;
+        case "math_arithmetic": return `(${getVal(block.getInputTargetBlock('A'))} ${block.getFieldValue('OP')} ${getVal(block.getInputTargetBlock('B'))})`;
+        case "compare_advanced": return `(${getVal(block.getInputTargetBlock('A'))} ${block.getFieldValue('OP')} ${getVal(block.getInputTargetBlock('B'))})`;
+        case "var_get": return `vars["${block.getFieldValue('VAR')}"]`;
+        default: return '"texto"';
+    }
+}
+
+function parse(block, indent = "                ") {
+    let code = "";
+    while(block) {
+        if(block.type === "send_message") code += `${indent}p.Message(${getVal(block.getInputTargetBlock('TEXT'))}.ToString());\n`;
+        else if(block.type === "send_title") code += `${indent}p.SendTitle(${getVal(block.getInputTargetBlock('T1'))}.ToString(), ${getVal(block.getInputTargetBlock('T2'))}.ToString());\n`;
+        else if(block.type === "play_sound") code += `${indent}p.Send(Packet.PlaySound("${block.getFieldValue('SND')}", p.Pos.X, p.Pos.Y, p.Pos.Z, 100, 100));\n`;
+        else if(block.type === "wait_seconds") code += `${indent}await Task.Delay(${(block.getFieldValue('SEC') || 0) * 1000});\n`;
+        else if(block.type === "tp_player") {
+            let x = getVal(block.getInputTargetBlock('X')), y = getVal(block.getInputTargetBlock('Y')), z = getVal(block.getInputTargetBlock('Z'));
+            code += `${indent}p.SendPosition(new Position((int)${x}*32, (int)${y}*32, (int)${z}*32), p.Rot);\n`;
+        }
+        else if(block.type === "var_set") code += `${indent}vars["${block.getFieldValue('VAR')}"] = ${getVal(block.getInputTargetBlock('VAL'))};\n`;
+        else if(block.type === "if_logic") {
+            code += `${indent}if (${getVal(block.getInputTargetBlock('COND'))}) {\n${parse(block.getInputTargetBlock('DO'), indent + "    ")}${indent}}\n`;
+        }
+        block = block.getNextBlock();
+    }
+    return code;
+}
+
+function generateCode() {
+    let blocks = workspace.getTopBlocks(true);
+    let csharp = `using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using MCGalaxy;
+using MCGalaxy.Events.PlayerEvents;
+
+namespace ScratchPlugin {
+    public class FullPlugin : Plugin {
+        public override string name => "ScratchEngine";
+        public override string mcgversion => "1.9.4.1";
+        Dictionary<string, object> vars = new Dictionary<string, object>();
+
+        public override void Load(bool startup) {
+            OnPlayerConnectEvent.Register(OnJoin, Priority.Low);
+            OnPlayerChatEvent.Register(OnChat, Priority.Low);
+        }
+
+        public override void Unload(bool shutdown) {
+            OnPlayerConnectEvent.Unregister(OnJoin);
+            OnPlayerChatEvent.Unregister(OnChat);
+        }
+
+        void OnJoin(Player p) { Run(() => {
+            ${parse(blocks.filter(b => b.type === "player_join")[0]?.getNextBlock())}
+        }); }
+
+        void OnChat(Player p, string msg) {
+            string cmd = msg.Split(' ')[0].ToLower();
+            ${blocks.filter(b => b.type === "on_command").map(b => {
+                return `if (cmd == "/${b.getFieldValue('CMD').toLowerCase()}") { p.cancelchat = true; Run(() => {\n${parse(b.getNextBlock())}            }); }`;
+            }).join(" else ")}
+        }
+
+        void Run(Action action) { Task.Run(async () => { try { action(); } catch { } await Task.CompletedTask; }); }
+    }
+}`;
+    document.getElementById('output').value = csharp;
+}
+
+function downloadCode() {
+    generateCode();
+    let blob = new Blob([document.getElementById('output').value], {type:"text/plain"});
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ScratchPlugin.cs';
+    a.click();
+}
+</script>
+</body>
+</html>
